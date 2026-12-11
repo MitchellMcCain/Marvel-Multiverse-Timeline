@@ -118,11 +118,12 @@ textarea{width:100%;min-height:260px;background:#14121b;border:1px solid #3a3546
 .panel{left:0;right:0;bottom:0;top:auto;width:auto;max-height:66vh;border-radius:18px 18px 0 0}
 .pop{bottom:78px}
 #dock{bottom:max(8px,env(safe-area-inset-bottom,0px));gap:2px}
-#dock select{flex:none;width:96px;font-size:13px}
+#dock select{flex:none;width:86px;font-size:12px;padding-inline:8px}
 #dock .sep,#dock #bIn,#dock #bOut{display:none}
-#dock button{min-width:38px;padding:0 6px}
+#dock button{min-width:34px;padding:0 4px}
 #dock .lbl{display:none}
 }
+@media(max-width:374px){#dock select{width:72px}#dock{padding:5px}}
 @media(prefers-reduced-motion:reduce){#intro{transition:none}}
 </style>
 </head>
@@ -139,7 +140,7 @@ textarea{width:100%;min-height:260px;background:#14121b;border:1px solid #3a3546
   <div class="in">
     <h1>Marvel Multiverse Timeline</h1>
     <p>Every Marvel film and series, floating beside the strand of its universe. Travel from the Vibranium meteorite to Avengers: Doomsday.</p>
-    <div class="row"><button class="btn pri" id="go0">Start the journey</button><button class="btn" id="go1">Jump to Iron Man</button><button class="btn" id="go2">Zoom out on everything</button></div>
+    <div class="row"><button class="btn pri" id="go0">Start the journey</button><button class="btn" id="go2">Zoom out on everything</button></div>
     <p class="hint">Scroll or swipe to move through time · drag sideways to spin · pinch, Ctrl + scroll or the zoom buttons to zoom · tap a card for details</p>
   </div>
 </div>
@@ -148,6 +149,7 @@ textarea{width:100%;min-height:260px;background:#14121b;border:1px solid #3a3546
 <div class="hud" id="rail" role="slider" aria-label="Position in time" tabindex="0"><div id="ticks"></div><i id="thumb"></i></div>
 
 <nav class="hud" id="dock" aria-label="Controls">
+  <button id="bHome" title="Back to the beginning (Home)"><svg viewBox="0 0 24 24"><path d="M6 5v14"/><path d="M18 5l-9 7 9 7z" fill="currentColor"/></svg></button>
   <button id="bPlay" aria-pressed="false" title="Auto-fly (P)"><svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg></button>
   <span class="sep"></span>
   <button id="bOut" title="Zoom out (−)"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
@@ -544,8 +546,9 @@ $('drb').addEventListener('click',ev=>{const b=ev.target.closest('button[data-ch
 $('mI').onclick=()=>setMode('i');$('mR').onclick=()=>setMode('r');
 $('rail').addEventListener('click',ev=>{const r=$('rail').getBoundingClientRect();goP((ev.clientY-r.top)/r.height)});
 $('rail').addEventListener('keydown',ev=>{if(ev.key=='ArrowDown'||ev.key=='ArrowRight'){ev.preventDefault();goP(ps+.03)}if(ev.key=='ArrowUp'||ev.key=='ArrowLeft'){ev.preventDefault();goP(ps-.03)}});
+const toStart=()=>{stopPlay();closeAll();S.zt=0;S.st=0;$('bOv').setAttribute('aria-pressed','false');goP(0)};
+$('bHome').onclick=toStart;
 $('go0').onclick=()=>{goP(.012)};
-$('go1').onclick=()=>{const e=D.find(x=>x.t=='Iron Man');if(e)openDr(e.i,true)};
 $('go2').onclick=()=>{goP(.82,false);S.zt=1.1;$('bOv').setAttribute('aria-pressed','true')};
 
 // theme music: original heroic score, synthesized live (no audio files)
@@ -607,7 +610,7 @@ document.addEventListener('visibilitychange',()=>{if(!ac||!on)return;if(document
 return{toggle:()=>set(!on)}})();
 $('bM').onclick=MUS.toggle;
 addEventListener('keydown',ev=>{if(ev.target.matches('input,textarea,select'))return;
-  if(ev.key=='Escape')closeAll();else if(ev.key=='+'||ev.key=='=')zoomBy(-.3);else if(ev.key=='-'||ev.key=='_')zoomBy(.3);else if(ev.key=='o'||ev.key=='O')$('bOv').click();else if(ev.key=='p'||ev.key=='P')$('bPlay').click();else if(ev.key=='m'||ev.key=='M')MUS.toggle()});
+  if(ev.key=='Escape')closeAll();else if(ev.key=='Home'){ev.preventDefault();toStart()}else if(ev.key=='+'||ev.key=='=')zoomBy(-.3);else if(ev.key=='-'||ev.key=='_')zoomBy(.3);else if(ev.key=='o'||ev.key=='O')$('bOv').click();else if(ev.key=='p'||ev.key=='P')$('bPlay').click();else if(ev.key=='m'||ev.key=='M')MUS.toggle()});
 
 const msg=t=>{$('msg').textContent=t};
 const rebuild=list=>{closeAll();prep(list);layout(true);strands();arcs();chars();list2()};
