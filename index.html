@@ -98,12 +98,8 @@ button{cursor:pointer}
 #fixes{position:fixed;inset:0;z-index:8;overflow:auto;background:var(--bg);padding:24px max(16px,4vw) 48px}
 #fixes .w{max-width:900px}
 #fixes h2{font:800 34px/1.05 Archivo,sans-serif;font-stretch:70%;margin:10px 0 6px}
-#fixes .sub,#fixes .src,#fixes details p{color:var(--mu);font-size:15px}
+#fixes details p{color:var(--mu);font-size:15px}
 .back{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:650;text-underline-offset:3px}
-#fixes table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.4}
-#fixes th,#fixes td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--ln);vertical-align:top}
-#fixes th{color:var(--mu);font-weight:500}
-#fixes td:nth-child(2){color:var(--mu)}
 #fixes details{margin-top:28px}
 #fixes summary{cursor:pointer;font:800 24px/1.2 Archivo,sans-serif;font-stretch:72%;min-height:44px;display:flex;align-items:center}
 textarea{width:100%;min-height:260px;background:#14121b;border:1px solid #3a3546;border-radius:10px;padding:12px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace}
@@ -126,11 +122,9 @@ textarea{width:100%;min-height:260px;background:#14121b;border:1px solid #3a3546
 #dock .sep,#dock #bIn,#dock #bOut{display:none}
 #dock button{min-width:42px;padding:0 8px}
 #dock .lbl{display:none}
-#fixes table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--ln)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mu);flex:none}
 }
 @media(prefers-reduced-motion:reduce){#intro{transition:none}}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <canvas id="gl" aria-label="3D multiverse timeline. Scroll to travel through time."></canvas>
@@ -163,7 +157,7 @@ textarea{width:100%;min-height:260px;background:#14121b;border:1px solid #3a3546
   <button id="bU" aria-pressed="false" title="Universes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg><span class="lbl" hidden></span></button>
   <select id="ch" aria-label="Trace a character"><option value="">Trace a character</option></select>
   <button id="bL" aria-pressed="false" title="Watch order"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
-  <button id="bF" title="Fixes and data"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>
+  <button id="bF" title="Edit the data"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>
 </nav>
 
 <div class="pop" id="pU" hidden><h2>Show or hide universes</h2><div class="chips" id="chips"></div></div>
@@ -173,10 +167,6 @@ textarea{width:100%;min-height:260px;background:#14121b;border:1px solid #3a3546
 <section id="fixes" hidden>
   <div class="w">
     <a class="back" href="#timeline">← Back to the timeline</a>
-    <h2>Fixes to the original list</h2>
-    <p class="sub">Changes made when the two source lists were merged into this dataset.</p>
-    <table class="stack"><thead><tr><th>Title</th><th>Was</th><th>Now</th></tr></thead><tbody id="fx"></tbody></table>
-    <p class="src">Story years follow Marvel's published timeline order where one exists. Entries marked inferred are placed from on-screen clues; disputed entries have conflicting or missing evidence. Avengers: Doomsday releases December 18, 2026, so its placement is a guess.</p>
     <details>
       <summary>Update the data</summary>
       <p>One title per line. Fields: t title, u universe (mcu, tva, whatif, e838, e828, fox, logan, raimi, webb, ssu, net, tv, legacy), k kind (film, series, short, event), y story year (null for no fixed year), y2 end year, r release date, c characters, x crossover universes, f placement (o official, i inferred, d disputed), b branch year from the Sacred Timeline, v trailer link (a YouTube URL; leave out to use a YouTube search for the official trailer), n note. Edits apply to this view only; copy the result to keep it.</p>
@@ -366,29 +356,6 @@ const D0=[
 {t:'Punisher: War Zone',u:'legacy',y:2008.9,r:'2008-12-05',f:'i'},
 {t:'Ghost Rider: Spirit of Vengeance',u:'legacy',y:2012.1,r:'2012-02-17',f:'i'},
 {t:'Fantastic Four (2015)',u:'legacy',y:2015.6,r:'2015-08-07',f:'i'}
-];
-const FX=[
-['Black Panther','2017','2016, a week after Civil War'],
-['Black Widow','2017','2016, between Civil War and Infinity War'],
-['X-Men Origins: Wolverine','1973–79 and 1981','1979, prologue in 1845'],
-['Deadpool 2','2029 (????)','About 2018; Logan is the 2029 film'],
-['The Wolverine','2006','About 2013, after The Last Stand'],
-['Spider-Man trilogy (Maguire)','2003, 2005, 2005','2002, 2004, 2007'],
-['X-Men: The Last Stand','2005','About 2006'],
-['The Falcon and the Winter Soldier','2023','2024'],
-['Shang-Chi','2023','2024'],
-['Killmonger What If…?','2009','2010, the Iron Man ambush'],
-['Daredevil seasons','2012/14/18 vs 2014/15/17','2015, 2016, 2018 (release years)'],
-['Agents of S.H.I.E.L.D. S6–S7','2018','2019; S7 time-travels 1931–1983'],
-['Venom: Let There Be Carnage','2018','About 2019'],
-['Morbius','2024','About 2022'],
-['The New Mutants','2019 and 2026','Disputed, shown at 2020'],
-['Runaways (S1)','Listed twice','Listed once'],
-['Avengers: Endgame','Two entries','One entry: 2018 opening, 2023 main story'],
-['Fantastic Four (2015)','Inside the MCU block','Standalone films lane'],
-['Ghost Rider: Spirit of Vengeance','No year','2012'],
-['Loki and What If…?','N/A','Branches drawn from their split year'],
-['2022–2026 releases','Missing','Added: 30 titles through Avengers: Doomsday']
 ];
 
 const $=id=>document.getElementById(id);
@@ -582,8 +549,6 @@ $('go2').onclick=()=>{goP(.82,false);S.zt=1.1;$('bOv').setAttribute('aria-presse
 addEventListener('keydown',ev=>{if(ev.target.matches('input,textarea,select'))return;
   if(ev.key=='Escape')closeAll();else if(ev.key=='+'||ev.key=='=')zoomBy(-.3);else if(ev.key=='-'||ev.key=='_')zoomBy(.3);else if(ev.key=='o'||ev.key=='O')$('bOv').click();else if(ev.key=='p'||ev.key=='P')$('bPlay').click()});
 
-// fixes view & data
-$('fx').innerHTML=FX.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
 const msg=t=>{$('msg').textContent=t};
 const rebuild=list=>{closeAll();prep(list);layout(true);strands();arcs();chars();list2()};
 const list2=()=>list();
