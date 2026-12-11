@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marvel Multiverse Timeline</title>
+<meta name="claude:search" content="A 3D fly-through of the Marvel multiverse: every film and series floats as a card beside a glowing strand for its universe, arranged in a ring you travel down by scrolling or swiping through time. Zoom out to see the whole multiverse, drag to spin the strands, switch between story and release order, trace one character across universes, and open details or a watch-order list. Dark cinematic time-tunnel look; a fan timeline and watch-order guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,100,500..700&display=swap" rel="stylesheet">
+<style>
+/* VOICE cinematic fan experience, night, like a title sequence you steer
+   IDEA a time tunnel: each universe is a glowing strand in a ring, time runs into the screen
+   PICTURE full-screen 3D: title cards float beside their strand, crossovers arc between strands, year rings pass by
+   COLOUR near-black void, paper-white ink, one process colour per universe, Sacred Timeline red leads
+   TYPE Archivo condensed 800 for display, Archivo for text
+   LAYOUT canvas fills the screen; year readout bottom-left, time rail right, control dock bottom centre; panels slide in from the right, bottom sheets on phones */
+:root{color-scheme:dark;--bg:#07060b;--glass:rgba(18,16,26,.78);--ink:#f4f1ea;--mu:#aaa5b8;--ln:#2e2a38}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif}
+body{overflow-x:clip}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+#gl.drag{cursor:grabbing}
+#gl.hov{cursor:pointer}
+#spacer{width:1px}
+.hud{position:fixed;z-index:3}
+.top{top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px max(16px,3vw);pointer-events:none;background:linear-gradient(#07060bcc,#07060b00)}
+.top>*{pointer-events:auto}
+.brand{font:800 20px/1.1 Archivo,sans-serif;font-stretch:72%;letter-spacing:.01em}
+.brand span{display:block;font:500 13px/1.3 Archivo,sans-serif;font-stretch:100%;color:var(--mu)}
+.seg{display:inline-flex;border:1px solid #3a3546;border-radius:999px;padding:3px;background:var(--glass);backdrop-filter:blur(10px)}
+.seg button{min-height:40px;padding:0 16px;border-radius:999px;background:none;border:0;color:var(--mu);font-weight:650;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ink);color:#07060b}
+#yr{left:max(16px,3vw);bottom:98px;pointer-events:none;max-width:min(520px,70vw)}
+#yr small{display:block;font-size:13px;color:var(--mu)}
+#yv{display:block;font:800 clamp(64px,11vw,132px)/.9 Archivo,sans-serif;font-stretch:68%;letter-spacing:-.01em;text-shadow:0 4px 30px #000}
+#nx{display:block;margin-top:8px;font-size:15px;color:var(--mu)}
+#nx b{color:var(--ink);font-weight:650}
+#rail{right:max(10px,1.6vw);top:84px;bottom:108px;width:58px;cursor:pointer}
+#rail:before{content:"";position:absolute;right:8px;top:0;bottom:0;width:2px;background:#ffffff26;border-radius:2px}
+#rail .tk{position:absolute;right:16px;transform:translateY(-50%);font-size:12px;color:var(--mu);white-space:nowrap}
+#rail .tk:after{content:"";position:absolute;right:-12px;top:50%;width:8px;height:1px;background:#ffffff55}
+#thumb{position:absolute;right:3px;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px #ffffff30,0 0 18px #fff}
+#dock{left:50%;bottom:max(14px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:6px;border-radius:20px;background:var(--glass);border:1px solid #ffffff1a;backdrop-filter:blur(14px);max-width:calc(100vw - 20px);overflow-x:auto;scrollbar-width:none}
+#dock button{display:grid;place-items:center;min-width:44px;height:44px;padding:0 10px;border:0;border-radius:14px;background:none;font-size:14px;font-weight:600;white-space:nowrap}
+#dock button:hover{background:#ffffff14}
+#dock button[aria-pressed=true]{background:var(--ink);color:#07060b}
+#dock svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#dock select{height:44px;max-width:180px;border:0;border-radius:14px;background:#ffffff12;padding:0 10px;font-size:16px}
+#dock .sep{width:1px;height:26px;background:#ffffff22;margin:0 4px;flex:none}
+#intro{inset:0;display:grid;place-items:center;text-align:center;padding:24px;pointer-events:none;transition:opacity .3s}
+#intro .in{max-width:640px;pointer-events:auto}
+#intro h1{font:800 clamp(44px,8vw,92px)/.95 Archivo,sans-serif;font-stretch:66%;margin:0 0 14px;text-wrap:balance;text-shadow:0 6px 40px #000}
+#intro p{margin:0 auto 18px;color:#d9d5e2;max-width:48ch;text-shadow:0 2px 14px #000}
+#intro .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.btn{min-height:46px;padding:0 20px;border-radius:999px;border:1px solid #ffffff33;background:var(--glass);font-weight:650;backdrop-filter:blur(8px)}
+.btn.pri{background:var(--ink);color:#07060b;border-color:var(--ink)}
+#intro .hint{margin-top:18px;font-size:14px;color:var(--mu)}
+.panel{position:fixed;z-index:6;right:16px;top:76px;bottom:88px;width:min(390px,calc(100vw - 32px));background:#14121bf2;border:1px solid #34303f;border-radius:18px;overflow:auto;box-shadow:0 24px 70px #000b;backdrop-filter:blur(12px)}
+.panel[hidden],.pop[hidden],#fixes[hidden]{display:none}
+.panel .x{position:sticky;top:0;float:right;width:44px;height:44px;border:0;background:none;font-size:26px;color:var(--mu);margin:4px 4px 0 0}
+#dr{border-top:6px solid var(--c);padding:18px 22px}
+#dr .lane{display:inline-flex;gap:8px;align-items:center;font-size:13px;color:var(--mu)}
+#dr .lane i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+#dr h3{font:800 34px/1.02 Archivo,sans-serif;font-stretch:70%;margin:6px 0 14px;text-wrap:balance}
+#dr dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0 0 14px;font-size:15px}
+#dr dt{color:var(--mu)}
+#dr dd{margin:0}
+#dr h4{margin:14px 0 6px;font-size:13px;font-weight:600;color:var(--mu)}
+#dr .cc{display:flex;flex-wrap:wrap;gap:6px}
+#dr .cc button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #3a3546;background:#1d1a26;font-size:14px}
+#dr .cc button[aria-pressed=true]{background:var(--ink);color:#07060b}
+#dr p{margin:12px 0 0;font-size:15px}
+#dr .tr{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;margin:0 0 16px;border-radius:12px;background:#ff3b30;color:#fff;font-weight:700;text-decoration:none}
+#dr .tr:hover{background:#ff5247}
+#dr .tr svg{width:18px;height:18px}
+#dr .nav{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+#lst{padding:16px 18px}
+#lst h2{font:800 30px/1.05 Archivo,sans-serif;font-stretch:70%;margin:6px 0 4px}
+#lst .sub{color:var(--mu);font-size:14px;margin:0 0 10px}
+#wl{list-style:none;margin:0;padding:0}
+#wl button{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;align-items:baseline;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--ln);padding:9px 2px;font-size:15px;line-height:1.3;min-height:44px}
+#wl button:hover,#wl .sel{background:#ffffff0d}
+#wl .num{color:var(--mu);font-variant-numeric:tabular-nums;text-align:right;font-size:13px}
+#wl .yr{color:var(--mu);font-size:13px;white-space:nowrap}
+#wl .t i{display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--c);margin-right:8px}
+#wl .ev .t{font-style:italic;color:var(--mu)}
+.pop{position:fixed;z-index:6;left:50%;bottom:84px;transform:translateX(-50%);width:min(640px,calc(100vw - 24px));padding:14px;border-radius:18px;background:#14121bf2;border:1px solid #34303f;backdrop-filter:blur(12px)}
+.pop h2{font:700 15px/1.2 Archivo,sans-serif;margin:0 0 10px;color:var(--mu)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;gap:8px;align-items:center;min-height:38px;padding:0 12px;border:1px solid var(--ln);border-radius:999px;background:#1b1823;font-size:14px;font-weight:550}
+.chip i{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.chip[aria-pressed=false]{opacity:.42}
+.chip[aria-pressed=false] i{background:none;box-shadow:inset 0 0 0 2px var(--c)}
+#fixes{position:fixed;inset:0;z-index:8;overflow:auto;background:var(--bg);padding:24px max(16px,4vw) 48px}
+#fixes .w{max-width:900px}
+#fixes h2{font:800 34px/1.05 Archivo,sans-serif;font-stretch:70%;margin:10px 0 6px}
+#fixes .sub,#fixes .src,#fixes details p{color:var(--mu);font-size:15px}
+.back{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:650;text-underline-offset:3px}
+#fixes table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.4}
+#fixes th,#fixes td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--ln);vertical-align:top}
+#fixes th{color:var(--mu);font-weight:500}
+#fixes td:nth-child(2){color:var(--mu)}
+#fixes details{margin-top:28px}
+#fixes summary{cursor:pointer;font:800 24px/1.2 Archivo,sans-serif;font-stretch:72%;min-height:44px;display:flex;align-items:center}
+textarea{width:100%;min-height:260px;background:#14121b;border:1px solid #3a3546;border-radius:10px;padding:12px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+#msg{color:var(--mu);font-size:14px}
+#fixes footer{margin-top:28px;color:var(--mu);font-size:13px}
+#nogl{inset:0;display:none;place-items:center;padding:24px;text-align:center}
+@media(max-width:700px){
+.brand{font-size:17px}
+.brand span{display:none}
+.seg button{padding:0 12px;font-size:14px}
+#yr{bottom:86px}
+#nx{font-size:14px}
+#rail{top:72px;bottom:96px;width:44px}
+#rail .tk{font-size:11px}
+.panel{left:0;right:0;bottom:0;top:auto;width:auto;max-height:66vh;border-radius:18px 18px 0 0}
+.pop{bottom:78px}
+#dock{bottom:max(8px,env(safe-area-inset-bottom,0px));gap:2px}
+#dock select{flex:none;width:118px}
+#dock .sep,#dock #bIn,#dock #bOut{display:none}
+#dock button{min-width:42px;padding:0 8px}
+#dock .lbl{display:none}
+#fixes table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--ln)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mu);flex:none}
+}
+@media(prefers-reduced-motion:reduce){#intro{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<canvas id="gl" aria-label="3D multiverse timeline. Scroll to travel through time."></canvas>
+<div id="spacer"></div>
+
+<div class="hud top">
+  <div class="brand">Marvel Multiverse<span id="sub">Story order · 13 universes</span></div>
+  <div class="seg" role="group" aria-label="Order"><button id="mI" aria-pressed="true">Story</button><button id="mR" aria-pressed="false">Release</button></div>
+</div>
+
+<div class="hud" id="intro">
+  <div class="in">
+    <h1>Marvel Multiverse Timeline</h1>
+    <p>Every Marvel film and series, floating beside the strand of its universe. Travel from the Vibranium meteorite to Avengers: Doomsday.</p>
+    <div class="row"><button class="btn pri" id="go0">Start the journey</button><button class="btn" id="go1">Jump to Iron Man</button><button class="btn" id="go2">Zoom out on everything</button></div>
+    <p class="hint">Scroll or swipe to move through time · drag sideways to spin · pinch, Ctrl + scroll or the zoom buttons to zoom · tap a card for details</p>
+  </div>
+</div>
+
+<div class="hud" id="yr"><small id="yl">Story year</small><b id="yv">—</b><span id="nx"></span></div>
+<div class="hud" id="rail" role="slider" aria-label="Position in time" tabindex="0"><div id="ticks"></div><i id="thumb"></i></div>
+
+<nav class="hud" id="dock" aria-label="Controls">
+  <button id="bPlay" aria-pressed="false" title="Auto-fly (P)"><svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg></button>
+  <span class="sep"></span>
+  <button id="bOut" title="Zoom out (−)"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+  <button id="bIn" title="Zoom in (+)"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+  <button id="bOv" aria-pressed="false" title="Overview (O)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <span class="sep"></span>
+  <button id="bU" aria-pressed="false" title="Universes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg><span class="lbl" hidden></span></button>
+  <select id="ch" aria-label="Trace a character"><option value="">Trace a character</option></select>
+  <button id="bL" aria-pressed="false" title="Watch order"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
+  <button id="bF" title="Fixes and data"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>
+</nav>
+
+<div class="pop" id="pU" hidden><h2>Show or hide universes</h2><div class="chips" id="chips"></div></div>
+<aside class="panel" id="lst" hidden><button class="x" data-close="lst" aria-label="Close list">×</button><h2 id="wlh">Watch order</h2><p class="sub" id="wls"></p><ol id="wl"></ol></aside>
+<aside class="panel" id="dr" hidden><button class="x" data-close="dr" aria-label="Close details">×</button><div id="drb"></div></aside>
+
+<section id="fixes" hidden>
+  <div class="w">
+    <a class="back" href="#timeline">← Back to the timeline</a>
+    <h2>Fixes to the original list</h2>
+    <p class="sub">Changes made when the two source lists were merged into this dataset.</p>
+    <table class="stack"><thead><tr><th>Title</th><th>Was</th><th>Now</th></tr></thead><tbody id="fx"></tbody></table>
+    <p class="src">Story years follow Marvel's published timeline order where one exists. Entries marked inferred are placed from on-screen clues; disputed entries have conflicting or missing evidence. Avengers: Doomsday releases December 18, 2026, so its placement is a guess.</p>
+    <details>
+      <summary>Update the data</summary>
+      <p>One title per line. Fields: t title, u universe (mcu, tva, whatif, e838, e828, fox, logan, raimi, webb, ssu, net, tv, legacy), k kind (film, series, short, event), y story year (null for no fixed year), y2 end year, r release date, c characters, x crossover universes, f placement (o official, i inferred, d disputed), b branch year from the Sacred Timeline, v trailer link (a YouTube URL; leave out to use a YouTube search for the official trailer), n note. Edits apply to this view only; copy the result to keep it.</p>
+      <textarea id="ta" spellcheck="false" aria-label="Timeline data as JSON"></textarea>
+      <div class="row"><button class="btn pri" id="apply">Apply changes</button><button class="btn" id="copy">Copy data</button><button class="btn" id="reset">Reset to original</button><span id="msg" role="status"></span></div>
+    </details>
+    <footer>Unofficial fan reference. Not affiliated with Marvel Studios, Sony Pictures, 20th Century Studios, Netflix or Disney.</footer>
+  </div>
+</section>
+<div class="hud" id="nogl"><div><h1>3D view unavailable</h1><p>This browser could not start WebGL. The watch-order list still works.</p></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script>
+{
+const U=[
+{id:'mcu',name:'Sacred Timeline',sub:'Earth-616 · MCU',sh:'616',col:'#ff3b30'},
+{id:'tva',name:'Outside time',sub:'TVA · Loki',sh:'TVA',col:'#e0a83a'},
+{id:'whatif',name:'What If…? branches',sub:'Split from 616',sh:'What If',col:'#b48cff'},
+{id:'e838',name:'Earth-838',sub:'The Illuminati',sh:'838',col:'#36d1c4'},
+{id:'e828',name:'Earth-828',sub:'Fantastic Four',sh:'828',col:'#3f8cff'},
+{id:'fox',name:'Fox X-Men',sub:'Earth-10005',sh:'10005',col:'#ffd23f'},
+{id:'logan',name:'Logan’s future',sub:'Fox · own timeline',sh:'Logan',col:'#c9a06e'},
+{id:'raimi',name:'Raimi Spider-Man',sub:'Earth-96283',sh:'96283',col:'#ff6b8a'},
+{id:'webb',name:'Webb Spider-Man',sub:'Earth-120703',sh:'120703',col:'#5ec8ff'},
+{id:'ssu',name:'Sony Spider-Man Universe',sub:'Venom · Morbius',sh:'Sony',col:'#cfcfe0'},
+{id:'net',name:'Netflix Defenders',sub:'Canon disputed',sh:'Netflix',col:'#ff7a45'},
+{id:'tv',name:'ABC & Hulu series',sub:'Canon disputed',sh:'ABC/Hulu',col:'#e46fd0'},
+{id:'legacy',name:'Standalone films',sub:'One universe each',sh:'Solo',col:'#8f8aa0'}
+];
+const LN=Object.fromEntries(U.map(u=>[u.id,u]));
+const CH={tony:'Iron Man',steve:'Captain America (Steve Rogers)',thor:'Thor',loki:'Loki',hulk:'Hulk',nat:'Black Widow',clint:'Hawkeye',fury:'Nick Fury',peggy:'Peggy Carter',bucky:'Bucky Barnes',sam:'Sam Wilson',wanda:'Wanda Maximoff',vision:'Vision',strange:'Doctor Strange',spidey:'Spider-Man (Holland)',maguire:'Spider-Man (Maguire)',garfield:'Spider-Man (Garfield)',tchalla:'Black Panther',carol:'Captain Marvel',quill:'Star-Lord',antman:'Ant-Man',kang:'Kang / He Who Remains',shang:'Shang-Chi',yelena:'Yelena Belova',kate:'Kate Bishop',kamala:'Ms. Marvel',coulson:'Phil Coulson',vulture:'Vulture',goblin:'Green Goblin',doc:'Doctor Octopus',electro:'Electro',venom:'Venom',logan:'Wolverine',dp:'Deadpool',xavier:'Professor X',magneto:'Magneto',jean:'Jean Grey',matt:'Daredevil',kingpin:'Kingpin',punisher:'Punisher',jessica:'Jessica Jones',luke:'Luke Cage',danny:'Iron Fist',blade:'Blade',elektra:'Elektra (Garner)',johnny:'Johnny Storm (Evans)',ff:'Fantastic Four (Earth-828)'};
+const D0=[
+{t:'Vibranium meteorite strikes Africa',u:'mcu',k:'event',y:-2500000,r:'2018-02-16',c:'tchalla',f:'i',n:'Black Panther says “millions of years ago”; 2.5 million is the common fan figure.'},
+{t:'Eternals arrive on Earth',u:'mcu',k:'event',y:-5000,r:'2021-11-05',n:'From Eternals.'},
+{t:'Odin defeats the Frost Giants; Thor and Loki as boys',u:'mcu',k:'event',y:965,r:'2011-05-06',c:'thor loki',n:'From Thor.'},
+{t:'Captain America: The First Avenger',u:'mcu',y:1943,y2:1945,r:'2011-07-22',c:'steve peggy bucky'},
+{t:'Agent Carter (One-Shot)',u:'mcu',k:'short',y:1946.5,r:'2013-09-03',c:'peggy'},
+{t:'Peter Quill abducted from Earth',u:'mcu',k:'event',y:1988.3,r:'2014-08-01',c:'quill',n:'From Guardians of the Galaxy.'},
+{t:'Hank Pym resigns from S.H.I.E.L.D.',u:'mcu',k:'event',y:1989.5,r:'2015-07-17',c:'antman',n:'From Ant-Man.'},
+{t:'Bucky kills Howard and Maria Stark',u:'mcu',k:'event',y:1991.95,r:'2016-05-06',c:'bucky tony',n:'December 16, 1991. From Captain America: Civil War.'},
+{t:'T’Chaka confronts N’Jobu in Oakland',u:'mcu',k:'event',y:1992.4,r:'2018-02-16',c:'tchalla',n:'From Black Panther.'},
+{t:'Captain Marvel',u:'mcu',y:1995.4,r:'2019-03-08',c:'carol fury coulson'},
+{t:'Natasha’s family flees Ohio',u:'mcu',k:'event',y:1995.6,r:'2021-07-09',c:'nat yelena',n:'From Black Widow’s prologue.'},
+{t:'Wenwu finds Ta Lo',u:'mcu',k:'event',y:1996.3,r:'2021-09-03',c:'shang',n:'From Shang-Chi’s flashback.'},
+{t:'Tony’s New Year’s Eve party in Bern',u:'mcu',k:'event',y:1999.97,r:'2013-05-03',c:'tony',n:'From Iron Man 3.'},
+{t:'Iron Man',u:'mcu',y:2010.3,r:'2008-05-02',c:'tony coulson'},
+{t:'Iron Man 2',u:'mcu',y:2011.2,r:'2010-05-07',c:'tony nat fury coulson'},
+{t:'The Incredible Hulk',u:'mcu',y:2011.35,r:'2008-06-13',c:'hulk tony'},
+{t:'Thor',u:'mcu',y:2011.45,r:'2011-05-06',c:'thor loki coulson clint'},
+{t:'A Funny Thing Happened on the Way to Thor’s Hammer',u:'mcu',k:'short',y:2011.5,r:'2011-10-25',c:'coulson'},
+{t:'The Consultant',u:'mcu',k:'short',y:2011.6,r:'2011-09-13',c:'coulson'},
+{t:'The Avengers',u:'mcu',y:2012.35,r:'2012-05-04',c:'tony steve thor loki hulk nat clint fury coulson'},
+{t:'Loki escapes with the Tesseract',u:'mcu',k:'event',y:2012.37,r:'2019-04-26',c:'loki tony steve',n:'The 2012 time heist in Avengers: Endgame creates the Loki variant the TVA arrests.'},
+{t:'Adrian Toomes cleans up New York',u:'mcu',k:'event',y:2012.4,r:'2017-07-07',c:'vulture',n:'From Spider-Man: Homecoming’s opening.'},
+{t:'Item 47',u:'mcu',k:'short',y:2012.5,r:'2012-09-25'},
+{t:'Iron Man 3',u:'mcu',y:2012.95,r:'2013-05-03',c:'tony',n:'Christmas 2012.'},
+{t:'All Hail the King',u:'mcu',k:'short',y:2013.1,r:'2014-02-04'},
+{t:'Thor: The Dark World',u:'mcu',y:2013.8,r:'2013-11-08',c:'thor loki'},
+{t:'Avengers time-travel to Asgard',u:'mcu',k:'event',y:2013.85,r:'2019-04-26',c:'thor',n:'From Avengers: Endgame.'},
+{t:'Captain America: The Winter Soldier',u:'mcu',y:2014.3,r:'2014-04-04',c:'steve nat sam bucky fury'},
+{t:'Avengers time-travel to Vormir and Morag',u:'mcu',k:'event',y:2014.35,r:'2019-04-26',c:'nat clint',n:'From Avengers: Endgame.'},
+{t:'Guardians of the Galaxy',u:'mcu',y:2014.5,r:'2014-08-01',c:'quill'},
+{t:'Guardians of the Galaxy Vol. 2',u:'mcu',y:2014.7,r:'2017-05-05',c:'quill'},
+{t:'Avengers: Age of Ultron',u:'mcu',y:2015.35,r:'2015-05-01',c:'tony steve thor hulk nat clint wanda vision fury'},
+{t:'Ant-Man',u:'mcu',y:2015.6,r:'2015-07-17',c:'antman sam'},
+{t:'Captain America: Civil War',u:'mcu',y:2016.35,r:'2016-05-06',c:'tony steve nat bucky sam wanda vision tchalla spidey antman clint'},
+{t:'Black Widow',u:'mcu',y:2016.42,r:'2021-07-09',c:'nat yelena'},
+{t:'Black Panther',u:'mcu',y:2016.48,r:'2018-02-16',c:'tchalla bucky'},
+{t:'Spider-Man: Homecoming',u:'mcu',y:2016.6,r:'2017-07-07',c:'spidey tony vulture'},
+{t:'Doctor Strange',u:'mcu',y:2016.5,y2:2017.1,r:'2016-11-04',c:'strange'},
+{t:'Thor: Ragnarok',u:'mcu',y:2017.6,r:'2017-11-03',c:'thor loki hulk strange'},
+{t:'Avengers: Infinity War',u:'mcu',y:2018.3,r:'2018-04-27',c:'tony steve thor loki hulk nat bucky sam wanda vision strange spidey tchalla quill'},
+{t:'Ant-Man and the Wasp',u:'mcu',y:2018.35,r:'2018-07-06',c:'antman'},
+{t:'Avengers: Endgame',u:'mcu',y:2023.8,r:'2019-04-26',c:'tony steve thor hulk nat clint bucky sam strange spidey tchalla quill carol antman wanda',n:'Opens in 2018, then jumps five years to 2023.'},
+{t:'WandaVision',u:'mcu',k:'series',y:2023.85,r:'2021-01-15',c:'wanda vision'},
+{t:'The Falcon and the Winter Soldier',u:'mcu',k:'series',y:2024.1,r:'2021-03-19',c:'sam bucky'},
+{t:'Shang-Chi and the Legend of the Ten Rings',u:'mcu',y:2024.3,r:'2021-09-03',c:'shang hulk carol'},
+{t:'Eternals',u:'mcu',y:2024.4,r:'2021-11-05'},
+{t:'Spider-Man: Far From Home',u:'mcu',y:2024.5,r:'2019-07-02',c:'spidey fury'},
+{t:'Spider-Man: No Way Home',u:'mcu',y:2024.8,r:'2021-12-17',c:'spidey maguire garfield strange goblin doc electro venom',x:'raimi webb ssu',n:'Strange’s spell pulls in Spider-Men and villains from the Raimi and Webb universes; Eddie Brock visits from Sony’s.'},
+{t:'Hawkeye',u:'mcu',k:'series',y:2024.97,r:'2021-11-24',c:'clint kate yelena kingpin'},
+{t:'Echo',u:'mcu',k:'series',y:2025.05,r:'2024-01-09',c:'kingpin matt',f:'i'},
+{t:'Moon Knight',u:'mcu',k:'series',y:2025.15,r:'2022-03-30'},
+{t:'Doctor Strange in the Multiverse of Madness',u:'mcu',y:2025.2,r:'2022-05-06',c:'strange wanda',x:'e838'},
+{t:'Ms. Marvel',u:'mcu',k:'series',y:2025.3,r:'2022-06-08',c:'kamala'},
+{t:'Thor: Love and Thunder',u:'mcu',y:2025.45,r:'2022-07-08',c:'thor quill'},
+{t:'She-Hulk: Attorney at Law',u:'mcu',k:'series',y:2025.55,r:'2022-08-18',c:'hulk matt'},
+{t:'Werewolf by Night',u:'mcu',k:'short',y:2025.6,r:'2022-10-07',f:'i'},
+{t:'Black Panther: Wakanda Forever',u:'mcu',y:2025.7,r:'2022-11-11',c:'tchalla',n:'Follows Shuri after T’Challa’s death.'},
+{t:'The Guardians of the Galaxy Holiday Special',u:'mcu',k:'short',y:2025.95,r:'2022-11-25',c:'quill'},
+{t:'Ant-Man and the Wasp: Quantumania',u:'mcu',y:2026.05,r:'2023-02-17',c:'antman kang',f:'i'},
+{t:'Ironheart',u:'mcu',k:'series',y:2026.15,r:'2025-06-24',f:'i'},
+{t:'Guardians of the Galaxy Vol. 3',u:'mcu',y:2026.3,r:'2023-05-05',c:'quill'},
+{t:'Daredevil: Born Again',u:'mcu',k:'series',y:2026.4,r:'2025-03-04',c:'matt kingpin punisher',f:'i',n:'Brings the Netflix Daredevil cast into the Sacred Timeline.'},
+{t:'Secret Invasion',u:'mcu',k:'series',y:2026.5,r:'2023-06-21',c:'fury',f:'i'},
+{t:'The Marvels',u:'mcu',y:2026.6,r:'2023-11-10',c:'carol kamala fury',x:'fox',n:'Mid-credits scene opens a door to the Fox X-Men universe.'},
+{t:'Agatha All Along',u:'mcu',k:'series',y:2026.7,r:'2024-09-18',f:'i'},
+{t:'Captain America: Brave New World',u:'mcu',y:2027.2,r:'2025-02-14',c:'sam',f:'i'},
+{t:'Thunderbolts*',u:'mcu',y:2027.4,r:'2025-05-02',c:'yelena bucky',f:'i'},
+{t:'Wonder Man',u:'mcu',k:'series',y:2027.5,r:'2026-01-27',f:'i'},
+{t:'Spider-Man: Brand New Day',u:'mcu',y:2027.7,r:'2026-07-31',c:'spidey hulk punisher',f:'i'},
+{t:'Avengers: Doomsday',u:'mcu',y:2028,r:'2026-12-18',c:'thor loki sam bucky shang yelena ff xavier magneto',x:'e828 fox',f:'d',n:'Not released yet. Announced cast spans the Sacred Timeline, Earth-828 and the Fox X-Men.'},
+{t:'Loki (Season 1)',u:'tva',k:'series',y:2012.38,b:2012.37,r:'2021-06-09',c:'loki kang',n:'The 2012 Loki variant is taken outside time by the TVA.'},
+{t:'Loki (Season 2)',u:'tva',k:'series',y:2012.6,r:'2023-10-05',c:'loki kang',f:'i'},
+{t:'What If…? Captain Carter',u:'whatif',k:'series',y:1943.2,b:1943.2,r:'2021-08-11',c:'peggy steve'},
+{t:'What If…? T’Challa became a Star-Lord',u:'whatif',k:'series',y:1988.3,b:1988.3,r:'2021-08-18',c:'tchalla quill'},
+{t:'What If…? Killmonger rescued Tony Stark',u:'whatif',k:'series',y:2010.3,b:2010.3,r:'2021-09-15',c:'tony tchalla'},
+{t:'What If…? The world lost its mightiest heroes',u:'whatif',k:'series',y:2011.25,b:2011.25,r:'2021-08-25',c:'fury'},
+{t:'What If…? Thor were an only child',u:'whatif',k:'series',y:2011.45,b:2011.45,r:'2021-09-22',c:'thor',f:'i'},
+{t:'What If…? Ultron won',u:'whatif',k:'series',y:2015.35,b:2015.35,r:'2021-09-29',c:'nat clint'},
+{t:'What If…? Doctor Strange lost his heart',u:'whatif',k:'series',y:2016.5,b:2016.5,r:'2021-09-01',c:'strange'},
+{t:'What If…? Zombies',u:'whatif',k:'series',y:2018.3,b:2018.3,r:'2021-09-08',c:'spidey strange'},
+{t:'Marvel Zombies',u:'whatif',k:'series',y:2023.5,r:'2025-09-24',f:'i',n:'Continues the zombie branch from What If…? season 1.'},
+{t:'What If…? (Season 2)',u:'whatif',k:'series',y:null,r:'2023-12-22',n:'Episodes span 1602 to the present; no single year.'},
+{t:'What If…? (Season 3)',u:'whatif',k:'series',y:null,r:'2024-12-22',n:'Episodes span many eras; no single year.'},
+{t:'The Illuminati of Earth-838',u:'e838',k:'event',y:2025.2,r:'2022-05-06',c:'xavier strange',n:'From Doctor Strange in the Multiverse of Madness.'},
+{t:'The Fantastic Four: First Steps',u:'e828',y:1964,r:'2025-07-25',c:'ff',f:'i',n:'Retro-futurist 1960s setting.'},
+{t:'Logan’s childhood',u:'fox',k:'event',y:1845,r:'2009-05-01',c:'logan',n:'From X-Men Origins: Wolverine’s prologue.'},
+{t:'X-Men: First Class',u:'fox',y:1962,r:'2011-06-03',c:'xavier magneto'},
+{t:'X-Men: Days of Future Past',u:'fox',y:1973,r:'2014-05-23',c:'logan xavier magneto',n:'Logan’s mind is sent from 2023 back to 1973, resetting the timeline.'},
+{t:'X-Men Origins: Wolverine',u:'fox',y:1979,r:'2009-05-01',c:'logan dp',n:'Prologue in 1845; main story in 1979.'},
+{t:'X-Men: Apocalypse',u:'fox',y:1983,r:'2016-05-27',c:'xavier magneto jean'},
+{t:'Dark Phoenix',u:'fox',y:1992,r:'2019-06-07',c:'xavier magneto jean'},
+{t:'X-Men',u:'fox',y:2000.5,r:'2000-07-14',c:'logan xavier magneto jean',f:'i',n:'Set in “the not too distant future”.'},
+{t:'X2',u:'fox',y:2003.3,r:'2003-05-02',c:'logan xavier magneto jean',f:'i'},
+{t:'X-Men: The Last Stand',u:'fox',y:2006.4,r:'2006-05-26',c:'logan xavier magneto jean',f:'i'},
+{t:'The Wolverine',u:'fox',y:2013.3,r:'2013-07-26',c:'logan jean',f:'i'},
+{t:'Deadpool',u:'fox',y:2016.1,r:'2016-02-12',c:'dp',f:'i'},
+{t:'Legion',u:'fox',k:'series',y:2017.1,r:'2017-02-08',c:'xavier',f:'d',n:'FX series; ties to the films are loose.'},
+{t:'The Gifted',u:'fox',k:'series',y:2017.8,r:'2017-10-02',f:'d',n:'Fox TV series; ties to the films are loose.'},
+{t:'Deadpool 2',u:'fox',y:2018.4,r:'2018-05-18',c:'dp',f:'i'},
+{t:'The New Mutants',u:'fox',y:2020,r:'2020-08-28',f:'d',n:'No on-screen year; placements range from 2019 to 2026.'},
+{t:'Sentinels hunt mutants',u:'fox',k:'event',y:2023,r:'2014-05-23',c:'logan xavier magneto',n:'The dark future of Days of Future Past, erased when Logan changes 1973.'},
+{t:'Deadpool & Wolverine',u:'fox',y:2024.55,r:'2024-07-26',c:'dp logan blade elektra johnny',x:'tva logan legacy',n:'The TVA pulls Deadpool into the Void, where he meets heroes from the standalone films.'},
+{t:'Logan',u:'logan',y:2029,r:'2017-03-03',c:'logan xavier'},
+{t:'Spider-Man',u:'raimi',y:2002.4,r:'2002-05-03',c:'maguire goblin'},
+{t:'Spider-Man 2',u:'raimi',y:2004.5,r:'2004-06-30',c:'maguire doc'},
+{t:'Spider-Man 3',u:'raimi',y:2007.4,r:'2007-05-04',c:'maguire'},
+{t:'The Amazing Spider-Man',u:'webb',y:2012.5,r:'2012-07-03',c:'garfield'},
+{t:'The Amazing Spider-Man 2',u:'webb',y:2014.4,r:'2014-05-02',c:'garfield electro goblin'},
+{t:'Madame Web',u:'ssu',y:2003.4,r:'2024-02-14',f:'i',n:'Prologue in 1973.'},
+{t:'Venom',u:'ssu',y:2018.8,r:'2018-10-05',c:'venom',f:'i'},
+{t:'Venom: Let There Be Carnage',u:'ssu',y:2019.5,r:'2021-10-01',c:'venom',x:'mcu',f:'i',n:'Post-credits scene pulls Eddie into the Sacred Timeline.'},
+{t:'Morbius',u:'ssu',y:2022.5,r:'2022-04-01',c:'vulture',x:'mcu',f:'i',n:'Adrian Toomes arrives from the Sacred Timeline.'},
+{t:'Venom: The Last Dance',u:'ssu',y:2024.6,r:'2024-10-25',c:'venom',f:'i'},
+{t:'Kraven the Hunter',u:'ssu',y:2024.8,r:'2024-12-13',f:'d'},
+{t:'Daredevil (Season 1)',u:'net',k:'series',y:2015.3,r:'2015-04-10',c:'matt kingpin',f:'i'},
+{t:'Jessica Jones (Season 1)',u:'net',k:'series',y:2015.85,r:'2015-11-20',c:'jessica luke',f:'i'},
+{t:'Daredevil (Season 2)',u:'net',k:'series',y:2016.2,r:'2016-03-18',c:'matt punisher',f:'i'},
+{t:'Luke Cage (Season 1)',u:'net',k:'series',y:2016.75,r:'2016-09-30',c:'luke',f:'i'},
+{t:'Iron Fist (Season 1)',u:'net',k:'series',y:2017.2,r:'2017-03-17',c:'danny',f:'i'},
+{t:'The Defenders',u:'net',k:'series',y:2017.6,r:'2017-08-18',c:'matt jessica luke danny',f:'i'},
+{t:'The Punisher (Season 1)',u:'net',k:'series',y:2017.85,r:'2017-11-17',c:'punisher',f:'i'},
+{t:'Jessica Jones (Season 2)',u:'net',k:'series',y:2018.2,r:'2018-03-08',c:'jessica',f:'i'},
+{t:'Luke Cage (Season 2)',u:'net',k:'series',y:2018.45,r:'2018-06-22',c:'luke danny',f:'i'},
+{t:'Iron Fist (Season 2)',u:'net',k:'series',y:2018.65,r:'2018-09-07',c:'danny',f:'i'},
+{t:'Daredevil (Season 3)',u:'net',k:'series',y:2018.8,r:'2018-10-19',c:'matt kingpin',f:'i'},
+{t:'The Punisher (Season 2)',u:'net',k:'series',y:2019.05,r:'2019-01-18',c:'punisher',f:'i'},
+{t:'Jessica Jones (Season 3)',u:'net',k:'series',y:2019.45,r:'2019-06-14',c:'jessica',f:'i'},
+{t:'Agent Carter (Season 1)',u:'tv',k:'series',y:1946,r:'2015-01-06',c:'peggy'},
+{t:'Agent Carter (Season 2)',u:'tv',k:'series',y:1947,r:'2016-01-19',c:'peggy'},
+{t:'Agents of S.H.I.E.L.D. (Season 1)',u:'tv',k:'series',y:2013.75,r:'2013-09-24',c:'coulson'},
+{t:'Agents of S.H.I.E.L.D. (Season 2)',u:'tv',k:'series',y:2014.75,r:'2014-09-23',c:'coulson'},
+{t:'Agents of S.H.I.E.L.D. (Season 3)',u:'tv',k:'series',y:2015.75,r:'2015-09-29',c:'coulson'},
+{t:'Agents of S.H.I.E.L.D. (Season 4)',u:'tv',k:'series',y:2016.75,r:'2016-09-20',c:'coulson'},
+{t:'Inhumans',u:'tv',k:'series',y:2017.7,r:'2017-09-29',f:'i'},
+{t:'Runaways (Season 1)',u:'tv',k:'series',y:2017.85,r:'2017-11-21',f:'i'},
+{t:'Agents of S.H.I.E.L.D. (Season 5)',u:'tv',k:'series',y:2018.1,r:'2017-12-01',c:'coulson',n:'Also travels to a future 2091.'},
+{t:'Cloak & Dagger (Season 1)',u:'tv',k:'series',y:2018.4,r:'2018-06-07',f:'i'},
+{t:'Runaways (Season 2)',u:'tv',k:'series',y:2018.9,r:'2018-12-21',f:'i'},
+{t:'Cloak & Dagger (Season 2)',u:'tv',k:'series',y:2019.2,r:'2019-04-04',f:'i'},
+{t:'Agents of S.H.I.E.L.D. (Season 6)',u:'tv',k:'series',y:2019.4,r:'2019-05-10',c:'coulson',n:'One year after season 5, during the Blip.'},
+{t:'Agents of S.H.I.E.L.D. (Season 7)',u:'tv',k:'series',y:2019.6,r:'2020-05-27',c:'coulson',f:'d',n:'Time-travels from 1931 to 1983 before returning.'},
+{t:'Runaways (Season 3)',u:'tv',k:'series',y:2019.9,r:'2019-12-13',f:'i'},
+{t:'Helstrom',u:'tv',k:'series',y:2020.8,r:'2020-10-16',f:'d'},
+{t:'Howard the Duck',u:'legacy',y:1986.6,r:'1986-08-01',f:'i'},
+{t:'Blade',u:'legacy',y:1998.6,r:'1998-08-21',c:'blade',f:'i'},
+{t:'Blade II',u:'legacy',y:2002.2,r:'2002-03-22',c:'blade',f:'i'},
+{t:'Daredevil',u:'legacy',y:2003.1,r:'2003-02-14',c:'elektra',f:'i'},
+{t:'Hulk',u:'legacy',y:2003.5,r:'2003-06-20',f:'i'},
+{t:'The Punisher',u:'legacy',y:2004.3,r:'2004-04-16',f:'i'},
+{t:'Blade: Trinity',u:'legacy',y:2004.9,r:'2004-12-08',c:'blade',f:'i'},
+{t:'Elektra',u:'legacy',y:2005.05,r:'2005-01-14',c:'elektra',f:'i'},
+{t:'Fantastic Four',u:'legacy',y:2005.5,r:'2005-07-08',c:'johnny',f:'i'},
+{t:'Ghost Rider',u:'legacy',y:2007.15,r:'2007-02-16',f:'i'},
+{t:'Fantastic Four: Rise of the Silver Surfer',u:'legacy',y:2007.45,r:'2007-06-15',c:'johnny',f:'i'},
+{t:'Punisher: War Zone',u:'legacy',y:2008.9,r:'2008-12-05',f:'i'},
+{t:'Ghost Rider: Spirit of Vengeance',u:'legacy',y:2012.1,r:'2012-02-17',f:'i'},
+{t:'Fantastic Four (2015)',u:'legacy',y:2015.6,r:'2015-08-07',f:'i'}
+];
+const FX=[
+['Black Panther','2017','2016, a week after Civil War'],
+['Black Widow','2017','2016, between Civil War and Infinity War'],
+['X-Men Origins: Wolverine','1973–79 and 1981','1979, prologue in 1845'],
+['Deadpool 2','2029 (????)','About 2018; Logan is the 2029 film'],
+['The Wolverine','2006','About 2013, after The Last Stand'],
+['Spider-Man trilogy (Maguire)','2003, 2005, 2005','2002, 2004, 2007'],
+['X-Men: The Last Stand','2005','About 2006'],
+['The Falcon and the Winter Soldier','2023','2024'],
+['Shang-Chi','2023','2024'],
+['Killmonger What If…?','2009','2010, the Iron Man ambush'],
+['Daredevil seasons','2012/14/18 vs 2014/15/17','2015, 2016, 2018 (release years)'],
+['Agents of S.H.I.E.L.D. S6–S7','2018','2019; S7 time-travels 1931–1983'],
+['Venom: Let There Be Carnage','2018','About 2019'],
+['Morbius','2024','About 2022'],
+['The New Mutants','2019 and 2026','Disputed, shown at 2020'],
+['Runaways (S1)','Listed twice','Listed once'],
+['Avengers: Endgame','Two entries','One entry: 2018 opening, 2023 main story'],
+['Fantastic Four (2015)','Inside the MCU block','Standalone films lane'],
+['Ghost Rider: Spirit of Vengeance','No year','2012'],
+['Loki and What If…?','N/A','Branches drawn from their split year'],
+['2022–2026 releases','Missing','Added: 30 titles through Avengers: Doomsday']
+];
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const now=new Date();
+const yf=(a,m,d)=>a+((new Date(a,m-1,d)-new Date(a,0,1))/864e5)/366;
+const TY=yf(now.getFullYear(),now.getMonth()+1,now.getDate());
+const rf=s=>{const p=String(s).split('-').map(Number);return yf(p[0],p[1]||1,p[2]||1)};
+const fmtD=s=>{const p=String(s).split('-').map(Number);return new Date(p[0],(p[1]||1)-1,p[2]||1).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})};
+const fy=v=>v<=-1e5?`${(-v/1e6).toFixed(1)} million years ago`:v<0?`${Math.round(-v)} BC`:String(Math.floor(v));
+const yt=e=>e.y==null?'No fixed year':e.y2!=null?`${fy(e.y)}–${fy(e.y2)}`:fy(e.y);
+const KIND={film:'Film',series:'Series',short:'One-shot or special',event:'Story event'};
+const CONF={o:'Official placement',i:'Inferred from on-screen clues',d:'Disputed or undecided'};
+const IU={d:[-3e6,-6000,900,1830,1940,2000,2010,2029.5],p:[0,110,220,320,480,1080,1880,1880+19.5*125]};
+const RS={d:[1985.5,2007.5,2027.4],p:[0,22*70,22*70+19.9*120]};
+const pw=(s,v)=>{const d=s.d,p=s.p;if(v<=d[0])return p[0];for(let i=1;i<d.length;i++)if(v<=d[i])return p[i-1]+(v-d[i-1])/(d[i]-d[i-1])*(p[i]-p[i-1]);return p[p.length-1]};
+const inv=(s,x)=>{const d=s.d,p=s.p;if(x<=p[0])return d[0];for(let i=1;i<p.length;i++)if(x<=p[i])return d[i-1]+(x-p[i-1])/(p[i]-p[i-1])*(d[i]-d[i-1]);return d[d.length-1]};
+const ZK=4,R=10,PXU=10;
+const S={mode:'i',ch:'',off:new Set(),sel:-1,zoom:0,zt:0,spin:0,st:0,play:false};
+const KEYS=['t','u','k','y','y2','r','c','x','f','b','v','n'];
+const trailer=e=>{if(e.k=='event')return'';if(e.v&&/^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(String(e.v)))return String(e.v);return'https://www.youtube.com/results?search_query='+encodeURIComponent(e.t+' official trailer')};
+const pick=e=>{const o={};KEYS.forEach(k=>{if(e[k]!==undefined&&e[k]!==''&&!(k=='k'&&e[k]=='film')&&!(k=='f'&&e[k]=='o'))o[k]=e[k]});return o};
+let D=[];
+const dump=()=>'[\n'+D.map(e=>JSON.stringify(pick(e))).join(',\n')+'\n]';
+const shownMode=e=>S.mode=='i'?e.y!=null:(e.k!='event'&&e.rv!=null);
+const shown=e=>!S.off.has(e.u)&&shownMode(e);
+const hit=e=>!S.ch||e.cs.includes(S.ch);
+const sc=()=>S.mode=='i'?IU:RS;
+const zOf=e=>-(S.mode=='i'?pw(IU,e.y):pw(RS,e.rv))/ZK;
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+let T=window.THREE,renderer=null;
+try{renderer=new T.WebGLRenderer({canvas:$('gl'),antialias:true,powerPreference:'high-performance'})}catch(_){renderer=null}
+if(!renderer){$('nogl').style.display='grid';$('gl').style.display='none'}
+const V=T?(x,y,z)=>new T.Vector3(x,y,z):null;
+const scene=T?new T.Scene():null,cam=T?new T.PerspectiveCamera(72,1,.1,2400):null;
+const world=T?new T.Group():null;
+const G={str:null,ring:null,card:null,arc:null,lab:null};
+if(T){scene.background=new T.Color(0x07060b);scene.fog=new T.FogExp2(0x07060b,.014);scene.add(world);
+  for(const k in G){G[k]=new T.Group();world.add(G[k])}}
+const ang={};U.forEach((u,i)=>ang[u.id]=-Math.PI/2+i*2*Math.PI/U.length);
+const disp=g=>{while(g.children.length){const o=g.children.pop();o.geometry&&o.geometry.dispose();if(o.material){o.material.map&&o.material.map.dispose();o.material.dispose()}}};
+
+function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function wrap(x,t,w){const ws=t.split(' '),ls=[];let l='';for(const s of ws){const n=l?l+' '+s:s;if(x.measureText(n).width>w&&l){ls.push(l);l=s}else l=n}ls.push(l);return ls}
+function cardTex(e){
+  const c=document.createElement('canvas');c.width=512;c.height=168;const x=c.getContext('2d'),col=LN[e.u].col,ev=e.k=='event';
+  x.fillStyle=ev?'rgba(12,11,18,.72)':'rgba(17,15,25,.92)';rr(x,3,3,506,162,20);x.fill();
+  x.lineWidth=3;x.strokeStyle=col;x.globalAlpha=(e.f=='d'||e.up)?1:.6;if(e.f=='d'||e.up)x.setLineDash([12,8]);rr(x,3,3,506,162,20);x.stroke();x.setLineDash([]);x.globalAlpha=1;
+  x.fillStyle=col;rr(x,16,22,8,124,4);x.fill();
+  let fs=40,ls;do{x.font=`${ev?'italic 600':'800'} ${fs}px Archivo, system-ui, sans-serif`;ls=wrap(x,e.t+(e.up?' (upcoming)':''),452);fs-=3}while(ls.length>2&&fs>26);
+  if(ls.length>2){ls=ls.slice(0,2);ls[1]=ls[1].replace(/\s*\S*$/,'')+'…'}
+  x.fillStyle=ev?'#d6d1e2':'#f4f1ea';x.textBaseline='alphabetic';
+  const lh=fs+6,top=ls.length==1?72:54;ls.forEach((l,i)=>x.fillText(l,40,top+i*lh));
+  x.font='500 23px Archivo, system-ui, sans-serif';x.fillStyle='#b5b0c4';
+  const meta=[ev?'Story event':yt(e),e.r&&!ev?'Released '+String(e.r).slice(0,4):'',LN[e.u].sh].filter(Boolean).join('  ·  ');
+  x.fillText(meta,40,146);
+  const t=new T.CanvasTexture(c);t.anisotropy=4;t.minFilter=T.LinearFilter;return t;
+}
+function labTex(text,sub,col,w,h,fs){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.font=`800 ${fs}px Archivo, system-ui, sans-serif`;x.fillStyle=col;x.textBaseline='middle';x.shadowColor='#000';x.shadowBlur=12;x.fillText(text,10,sub?h*.38:h/2);if(sub){x.font=`500 ${Math.round(fs*.55)}px Archivo, system-ui, sans-serif`;x.fillStyle='#b5b0c4';x.fillText(sub,10,h*.78)}const t=new T.CanvasTexture(c);t.minFilter=T.LinearFilter;return t}
+
+function prep(list){
+  D.forEach(e=>{if(e.sp){G.card.remove(e.sp);e.sp.material.map.dispose();e.sp.material.dispose()}});
+  D=list.map((o,i)=>{const e=Object.assign({},o);e.i=i;e.t=String(e.t||'Untitled');e.u=LN[e.u]?e.u:'legacy';e.k=KIND[e.k]?e.k:'film';e.f=CONF[e.f]?e.f:'o';
+    e.y=(e.y===null||e.y===undefined||e.y==='')?null:Number(e.y);e.y2=e.y2==null?undefined:Number(e.y2);e.b=e.b==null?undefined:Number(e.b);
+    e.cs=String(e.c||'').split(/\s+/).filter(Boolean);e.xs=String(e.x||'').split(/\s+/).filter(Boolean);
+    e.rv=e.r?rf(e.r):null;e.up=e.rv!=null&&e.rv>TY;e.op=0;e.want=0;
+    if(T){const m=new T.SpriteMaterial({map:cardTex(e),transparent:true,depthWrite:false,opacity:0});e.sp=new T.Sprite(m);const s=e.k=='event'?4.4:5.6;e.sp.scale.set(s,s*168/512,1);e.base=s;e.sp.userData.i=i;e.tg=V(0,0,0);G.card.add(e.sp)}
+    return e});
+}
+let LEN=1;
+function layout(first){
+  LEN=sc().p[sc().p.length-1]/ZK;
+  for(const u of U){const ns=D.filter(e=>e.u==u.id&&shownMode(e));ns.forEach(e=>e.z=zOf(e));ns.sort((a,b)=>b.z-a.z);
+    const last=[];for(const e of ns){let k=last.findIndex(z=>z-e.z>=6.4);if(k<0){k=last.length;last.push(0)}last[k]=e.z;
+      const kk=Math.min(k,5),a=ang[u.id]+(kk?(kk%2?1:-1)*.06*Math.ceil(kk/2):0),r=R-1.2-1.7*kk;
+      if(T){e.tg.set(Math.cos(a)*r,Math.sin(a)*r,e.z);if(first)e.sp.position.copy(e.tg)}}}
+  D.forEach(e=>{e.want=shown(e)?(hit(e)?1:.1):0});
+  $('spacer').style.height=Math.round(LEN*PXU+innerHeight)+'px';
+}
+function strands(){
+  if(!T)return;disp(G.str);disp(G.lab);disp(G.ring);
+  for(const u of U){if(S.off.has(u.id))continue;const a=ang[u.id],x=Math.cos(a)*R,y=Math.sin(a)*R,L=LEN+80,big=u.id=='mcu';
+    const core=new T.Mesh(new T.CylinderGeometry(big?.09:.05,big?.09:.05,L,6,1,true),new T.MeshBasicMaterial({color:u.col}));
+    const glow=new T.Mesh(new T.CylinderGeometry(big?.45:.24,big?.45:.24,L,10,1,true),new T.MeshBasicMaterial({color:u.col,transparent:true,opacity:big?.16:.11,blending:T.AdditiveBlending,depthWrite:false}));
+    [core,glow].forEach(m=>{m.rotation.x=Math.PI/2;m.position.set(x,y,-L/2+40);G.str.add(m)});
+    const tex=labTex(u.name,u.sub,u.col,512,112,46);
+    for(let z=4;z>-LEN-20;z-=110){const s=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,depthWrite:false,opacity:.95}));const r=R+1.9;s.position.set(Math.cos(a)*r,Math.sin(a)*r,z);s.scale.set(4.6,1,1);G.lab.add(s)}}
+  for(const [v,l,m] of ticks()){const z=-pw(sc(),v)/ZK;
+    const pts=[];for(let i=0;i<=72;i++){const t=i/72*Math.PI*2;pts.push(V(Math.cos(t)*(R+.5),Math.sin(t)*(R+.5),z))}
+    const ring=new T.Line(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:m?.22:.07,depthWrite:false}));G.ring.add(ring);
+    if(m||S.mode=='r'){const s=new T.Sprite(new T.SpriteMaterial({map:labTex(l,'','#ffffff',512,128,92),transparent:true,depthWrite:false,opacity:m?.9:.5}));s.position.set(0,R+2.4,z);s.scale.set(m?5.4:3.6,m?1.35:.9,1);G.ring.add(s)}}
+}
+function ticks(){
+  if(S.mode=='r'){const t=[];for(let v=1986;v<=2027;v++)t.push([v,String(v),v%5==0]);return t}
+  const t=[[-2.5e6,'2.5M BC',1],[-5000,'5000 BC',1],[965,'965 AD',1],[1845,'1845',1],[1900,'1900',0]];
+  for(let v=1940;v<2000;v+=10)t.push([v,v+'s',1]);for(let v=2000;v<=2029;v++)t.push([v,String(v),v%5==0]);return t;
+}
+let arcT=0;
+function arcs(){
+  if(!T)return;disp(G.arc);arcT=0;
+  const tube=(pts,col,r,op)=>{const cv=pts.length==3?new T.QuadraticBezierCurve3(...pts):new T.CatmullRomCurve3(pts,false,'centripetal');const m=new T.Mesh(new T.TubeGeometry(cv,Math.max(24,pts.length*14),r,6,false),new T.MeshBasicMaterial({color:col,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}));m.userData.op=op;G.arc.add(m)};
+  for(const e of D){if(!shown(e))continue;const p=e.tg,dim=S.ch&&!hit(e)?.2:1;
+    for(const t of e.xs){if(!LN[t]||S.off.has(t)||t==e.u)continue;const a=ang[t],end=V(Math.cos(a)*R,Math.sin(a)*R,p.z-2);tube([p.clone(),V((p.x+end.x)*.2,(p.y+end.y)*.2,p.z-1),end],LN[t].col,.06,.95*dim)}
+    if(S.mode=='i'&&e.b!=null&&e.u!='mcu'&&!S.off.has('mcu')){const a=ang.mcu,z=-pw(IU,e.b)/ZK,st=V(Math.cos(a)*R,Math.sin(a)*R,z);tube([st,V((st.x+p.x)*.3,(st.y+p.y)*.3,(z+p.z)/2+1),p.clone()],LN[e.u].col,.035,.7*dim)}}
+  if(S.ch){const ns=D.filter(e=>shown(e)&&hit(e)).sort((a,b)=>b.tg.z-a.tg.z);if(ns.length>1)tube(ns.map(e=>e.tg.clone()),0xffffff,.08,.85)}
+}
+let stars=null,focusRing=null;
+if(T){const n=2600,pos=new Float32Array(n*3);for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,r=16+Math.random()*70;pos[i*3]=Math.cos(a)*r;pos[i*3+1]=Math.sin(a)*r;pos[i*3+2]=60-Math.random()*1240}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+  stars=new T.Points(g,new T.PointsMaterial({color:0xcfc8ff,size:.22,transparent:true,opacity:.7,depthWrite:false}));scene.add(stars);
+  const pts=[];for(let i=0;i<=96;i++){const t=i/96*Math.PI*2;pts.push(V(Math.cos(t)*(R+.5),Math.sin(t)*(R+.5),0))}
+  focusRing=new T.Line(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.55}));world.add(focusRing)}
+
+function maxS(){return Math.max(1,document.documentElement.scrollHeight-innerHeight)}
+const goP=(p,sm=true)=>scrollTo({top:Math.max(0,Math.min(1,p))*maxS(),behavior:sm&&!reduce?'smooth':'auto'});
+const zToP=z=>-z/LEN;
+function flyTo(e){if(!shown(e))return;goP(zToP(e.tg.z+3));if(S.zt>.4)S.zt=0}
+
+function ordered(){return D.filter(shown).filter(hit).sort((a,b)=>S.mode=='i'?(a.y-b.y):(a.rv-b.rv))}
+function list(){
+  const o=ordered(),t=o.filter(e=>e.k!='event').length,ev=o.length-t;
+  $('wlh').textContent=S.mode=='i'?'Watch order: story':'Watch order: release';
+  $('wls').textContent=`${t} titles${ev?` and ${ev} story events`:''}${S.ch?` featuring ${CH[S.ch]||S.ch}`:''}. Tap one to fly to it.`;
+  $('wl').innerHTML=o.map((e,k)=>`<li${e.k=='event'?' class="ev"':''}><button data-i="${e.i}" class="${e.i==S.sel?'sel':''}" style="--c:${LN[e.u].col}"><span class="num">${k+1}</span><span class="t"><i></i>${esc(e.t)}</span><span class="yr">${esc(S.mode=='i'?yt(e):String(e.r).slice(0,4))}</span></button></li>`).join('')||'<li class="sub">Nothing matches.</li>';
+}
+function openDr(i,fly){
+  const e=D[i];if(!e)return;S.sel=i;const u=LN[e.u];const o=ordered(),k=o.findIndex(x=>x.i==i);
+  const xs=e.xs.filter(t=>LN[t]).map(t=>LN[t].name),br=e.b!=null?`Splits from the Sacred Timeline in ${fy(e.b)}`:'';
+  $('dr').style.setProperty('--c',u.col);
+  $('drb').innerHTML=`<span class="lane"><i></i>${esc(u.name)} · ${esc(u.sub)}</span><h3>${esc(e.t)}</h3>${trailer(e)?`<a class="tr" href="${esc(trailer(e))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>Watch the trailer on YouTube</a>`:''}<dl><dt>Story year</dt><dd>${esc(yt(e))}</dd><dt>Released</dt><dd>${e.r?esc(fmtD(e.r))+(e.up?' (upcoming)':''):'—'}</dd><dt>Type</dt><dd>${KIND[e.k]}</dd><dt>Placement</dt><dd>${CONF[e.f]}</dd>${xs.length?`<dt>Crosses into</dt><dd>${esc(xs.join(', '))}</dd>`:''}${br?`<dt>Branch</dt><dd>${esc(br)}</dd>`:''}</dl>${e.n?`<p>${esc(e.n)}</p>`:''}${e.cs.length?`<h4>Characters · tap to trace through the multiverse</h4><div class="cc">${e.cs.map(c=>`<button data-ch="${esc(c)}" aria-pressed="${S.ch==c}">${esc(CH[c]||c)}</button>`).join('')}</div>`:''}<div class="nav"><button class="btn" id="pv"${k>0?'':' disabled'}>Previous</button><button class="btn" id="nxb"${k>=0&&k<o.length-1?'':' disabled'}>Next</button></div>`;
+  panel('dr');
+  $('pv').onclick=()=>{const p=o[k-1];if(p)openDr(p.i,true)};$('nxb').onclick=()=>{const p=o[k+1];if(p)openDr(p.i,true)};
+  if(fly)flyTo(e);list();
+}
+function panel(id){['dr','lst'].forEach(p=>{$(p).hidden=p!=id});$('pU').hidden=true;$('bU').setAttribute('aria-pressed','false');$('bL').setAttribute('aria-pressed',String(id=='lst'));if(id!='dr')S.sel=-1}
+function closeAll(){panel('');S.sel=-1}
+function refresh(){layout(false);arcs();list();if(S.sel>=0&&!$('dr').hidden)openDr(S.sel,false)}
+function setCh(c){S.ch=c;$('ch').value=c;refresh();if(c){const f=ordered()[0];if(f)flyTo(f)}}
+function setMode(m){
+  if(m==S.mode)return;const v=inv(sc(),ps*LEN*ZK);
+  S.mode=m;$('mI').setAttribute('aria-pressed',m=='i');$('mR').setAttribute('aria-pressed',m=='r');
+  try{history.replaceState(null,'',m=='r'?'#release-order':'#story-order')}catch(_){}
+  layout(false);strands();arcs();rail();list();sub();
+  const p=pw(sc(),v)/(LEN*ZK);ps=p;scrollTo(0,p*maxS());if(S.sel>=0&&!shown(D[S.sel]))closeAll();
+}
+const sub=()=>{$('sub').textContent=`${S.mode=='i'?'Story order':'Release order'} · ${U.length-S.off.size} universes`;$('yl').textContent=S.mode=='i'?'Story year':'Released in'};
+function rail(){const s=sc(),L=LEN*ZK;const mk=S.mode=='i'?[[-2.5e6,'2.5M BC'],[965,'965'],[1943,'1940s'],[1973,'1970s'],[2000,'2000'],[2010,'2010'],[2020,'2020']]:[[1986,'1986'],[2000,'2000'],[2008,'2008'],[2012,'2012'],[2016,'2016'],[2020,'2020'],[2025,'2025']];
+  $('ticks').innerHTML=mk.map(([v,l])=>`<span class="tk" style="top:${(pw(s,v)/L*100).toFixed(2)}%">${l}</span>`).join('')}
+function chips(){$('chips').innerHTML=U.map(u=>`<button class="chip" data-u="${u.id}" aria-pressed="${!S.off.has(u.id)}" style="--c:${u.col}"><i></i>${esc(u.name)}</button>`).join('')}
+function chars(){const cnt={};D.forEach(e=>e.cs.forEach(c=>cnt[c]=(cnt[c]||0)+1));
+  $('ch').innerHTML='<option value="">Trace a character</option>'+Object.keys(CH).filter(k=>cnt[k]).sort((a,b)=>CH[a].localeCompare(CH[b])).map(k=>`<option value="${k}">${esc(CH[k])} (${cnt[k]})</option>`).join('');$('ch').value=S.ch}
+
+// input
+const ray=T?new T.Raycaster():null,ndc=T?new T.Vector2():null;
+const par={x:0,y:0,tx:0,ty:0};let pd=null,pts=new Map(),pinch=0,hov=-1;
+function pickAt(cx,cy){if(!T)return -1;const r=$('gl').getBoundingClientRect();ndc.set((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);
+  const hs=ray.intersectObjects(D.filter(e=>e.sp.visible&&e.sp.material.opacity>.3).map(e=>e.sp));return hs.length?hs[0].object.userData.i:-1}
+const gl=$('gl');
+gl.addEventListener('pointerdown',ev=>{pts.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});if(pts.size==2){const[a,b]=[...pts.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y);pd=null;return}pd={x:ev.clientX,y:ev.clientY,s:S.st,moved:false,id:ev.pointerId,m:ev.pointerType=='mouse'}});
+gl.addEventListener('pointermove',ev=>{
+  if(ev.pointerType=='mouse'){par.tx=ev.clientX/innerWidth*2-1;par.ty=-(ev.clientY/innerHeight*2-1)}
+  if(pts.has(ev.pointerId))pts.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
+  if(pts.size==2){const[a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch){S.zt=Math.max(-.45,Math.min(1.25,S.zt-(d-pinch)*.006))}pinch=d;return}
+  if(pd){const dx=ev.clientX-pd.x,dy=ev.clientY-pd.y;if(!pd.moved&&Math.hypot(dx,dy)>6){pd.moved=true;if(pd.m){gl.classList.add('drag');try{gl.setPointerCapture(pd.id)}catch(_){}}}
+    if(pd.moved){S.st=pd.s+dx*.006;if(pd.m&&Math.abs(dy)>0){scrollBy(0,-ev.movementY*1.2)}}}
+  else if(ev.pointerType=='mouse'){const i=pickAt(ev.clientX,ev.clientY);if(i!=hov){hov=i;gl.classList.toggle('hov',i>=0)}}});
+const up=ev=>{pts.delete(ev.pointerId);if(pts.size<2)pinch=0;if(pd&&!pd.moved&&ev.type=='pointerup'){const i=pickAt(ev.clientX,ev.clientY);if(i>=0)openDr(i,true)}pd=null;gl.classList.remove('drag')};
+gl.addEventListener('pointerup',up);gl.addEventListener('pointercancel',up);gl.addEventListener('pointerleave',()=>{par.tx=0;par.ty=0});
+addEventListener('wheel',ev=>{if(ev.ctrlKey){ev.preventDefault();S.zt=Math.max(-.45,Math.min(1.25,S.zt+ev.deltaY*.01))}else if(S.play)stopPlay()},{passive:false});
+addEventListener('touchstart',()=>{if(S.play)stopPlay()},{passive:true});
+const zoomBy=d=>{S.zt=Math.max(-.45,Math.min(1.25,S.zt+d));$('bOv').setAttribute('aria-pressed',String(S.zt>.6))};
+$('bIn').onclick=()=>zoomBy(-.3);$('bOut').onclick=()=>zoomBy(.3);
+$('bOv').onclick=()=>{S.zt=S.zt>.6?0:1.1;$('bOv').setAttribute('aria-pressed',String(S.zt>.6))};
+const stopPlay=()=>{S.play=false;$('bPlay').setAttribute('aria-pressed','false')};
+$('bPlay').onclick=()=>{S.play=!S.play;$('bPlay').setAttribute('aria-pressed',String(S.play));if(S.play&&scrollY>=maxS()-2)scrollTo(0,0)};
+$('bU').onclick=()=>{const h=!$('pU').hidden;panel('');$('pU').hidden=h;$('bU').setAttribute('aria-pressed',String(!h))};
+$('bL').onclick=()=>{if($('lst').hidden){list();panel('lst')}else closeAll()};
+$('bF').onclick=()=>{location.hash='fixes'};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeAll);
+$('chips').onclick=ev=>{const b=ev.target.closest('.chip');if(!b)return;const u=b.dataset.u;S.off.has(u)?S.off.delete(u):S.off.add(u);b.setAttribute('aria-pressed',!S.off.has(u));if(S.sel>=0&&!shown(D[S.sel]))closeAll();refresh();strands();sub()};
+$('ch').onchange=ev=>setCh(ev.target.value);
+$('wl').onclick=ev=>{const b=ev.target.closest('button[data-i]');if(b)openDr(Number(b.dataset.i),true)};
+$('drb').addEventListener('click',ev=>{const b=ev.target.closest('button[data-ch]');if(b)setCh(S.ch==b.dataset.ch?'':b.dataset.ch)});
+$('mI').onclick=()=>setMode('i');$('mR').onclick=()=>setMode('r');
+$('rail').addEventListener('click',ev=>{const r=$('rail').getBoundingClientRect();goP((ev.clientY-r.top)/r.height)});
+$('rail').addEventListener('keydown',ev=>{if(ev.key=='ArrowDown'||ev.key=='ArrowRight'){ev.preventDefault();goP(ps+.03)}if(ev.key=='ArrowUp'||ev.key=='ArrowLeft'){ev.preventDefault();goP(ps-.03)}});
+$('go0').onclick=()=>{goP(.012)};
+$('go1').onclick=()=>{const e=D.find(x=>x.t=='Iron Man');if(e)openDr(e.i,true)};
+$('go2').onclick=()=>{goP(.82,false);S.zt=1.1;$('bOv').setAttribute('aria-pressed','true')};
+addEventListener('keydown',ev=>{if(ev.target.matches('input,textarea,select'))return;
+  if(ev.key=='Escape')closeAll();else if(ev.key=='+'||ev.key=='=')zoomBy(-.3);else if(ev.key=='-'||ev.key=='_')zoomBy(.3);else if(ev.key=='o'||ev.key=='O')$('bOv').click();else if(ev.key=='p'||ev.key=='P')$('bPlay').click()});
+
+// fixes view & data
+$('fx').innerHTML=FX.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+const msg=t=>{$('msg').textContent=t};
+const rebuild=list=>{closeAll();prep(list);layout(true);strands();arcs();chars();list2()};
+const list2=()=>list();
+$('apply').onclick=()=>{try{const v=JSON.parse($('ta').value);if(!Array.isArray(v)||!v.every(o=>o&&typeof o=='object'&&o.t&&o.u))throw new Error('Each entry needs at least t and u.');rebuild(v);msg(`Applied ${v.length} entries.`)}catch(err){msg('Not applied: '+err.message)}};
+$('copy').onclick=()=>{const t=$('ta').value;const sel=()=>{$('ta').select();msg('Text selected; press Ctrl+C or Cmd+C.')};try{navigator.clipboard.writeText(t).then(()=>msg('Copied.'),sel)}catch(_){sel()}};
+$('reset').onclick=()=>{rebuild(D0);$('ta').value=dump();msg('Reset to the original dataset.')};
+function route(){const f=location.hash=='#fixes';$('fixes').hidden=!f;document.body.style.overflow=f?'hidden':'';if(f){closeAll();$('fixes').scrollTop=0}
+  if(location.hash=='#release-order')setMode('r');else if(location.hash=='#story-order')setMode('i')}
+addEventListener('hashchange',route);
+
+// loop
+let ps=0,last=performance.now(),cx=0,cy=0,yShown='',nShown='';
+const pin=T?V(0,0,0):null,pout=T?V(0,0,0):null,lin=T?V(0,0,0):null,lout=T?V(0,0,0):null,look=T?V(0,0,0):null,tmp=T?V(0,0,0):null,ZA=T?V(0,0,1):null;
+function resize(){if(!renderer)return;renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();$('spacer').style.height=Math.round(LEN*PXU+innerHeight)+'px'}
+addEventListener('resize',resize);
+function yearText(){const v=inv(sc(),ps*LEN*ZK);if(S.mode=='r')return String(Math.floor(v));if(v<-6000)return'2.5M BC';if(v<0)return Math.round(-v)+' BC';if(v<1830)return Math.floor(v)+' AD';return String(Math.floor(v))}
+function frame(t){
+  const dt=Math.min(.05,(t-last)/1000)||.016;last=t;const k=1-Math.exp(-dt*(reduce?14:5));
+  if(S.play){scrollBy(0,dt*(S.mode=='i'?150:170));if(scrollY>=maxS()-1)stopPlay()}
+  const p=Math.min(1,Math.max(0,scrollY/maxS()));ps+=(p-ps)*(1-Math.exp(-dt*(reduce?20:7)));
+  S.zoom+=(S.zt-S.zoom)*k;S.spin+=(S.st-S.spin)*k;par.x+=(par.tx-par.x)*k*.6;par.y+=(par.ty-par.y)*k*.6;
+  const fz=-ps*LEN;
+  const yt2=yearText();if(yt2!=yShown){yShown=yt2;$('yv').textContent=yt2}
+  $('thumb').style.top=(ps*100).toFixed(2)+'%';
+  const io=Math.max(0,1-scrollY/220);$('intro').style.opacity=io;$('intro').style.visibility=io<.02?'hidden':'visible';
+  let nxt=null;for(const e of D){if(e.want<.5||e.k=='event'||e.z==null||!shownMode(e))continue;if(e.z<=fz+1&&(!nxt||e.z>nxt.z))nxt=e}
+  const ns=nxt?nxt.t:'';if(ns!=nShown){nShown=ns;$('nx').innerHTML=nxt?`Next: <b>${esc(nxt.t)}</b>`:''}
+  if(T&&renderer){
+    world.rotation.z=S.spin;
+    let ox=0,oy=0;const sel=S.sel>=0&&!$('dr').hidden?D[S.sel]:null;
+    if(sel&&shown(sel)){tmp.copy(sel.sp.position).applyAxisAngle(ZA,S.spin);ox=tmp.x*.55;oy=tmp.y*.55}
+    cx+=(ox-cx)*k;cy+=(oy-cy)*k;
+    const z=S.zoom,zo=Math.max(0,z)/1.1;
+    pin.set(cx+par.x*1.4,cy+.6+par.y*.9,fz+12);lin.set(cx*.7,cy*.7,fz-30);
+    pout.set(46,30,fz+64);lout.set(0,-2,fz-46);
+    cam.position.lerpVectors(pin,pout,Math.min(1,zo));look.lerpVectors(lin,lout,Math.min(1,zo));
+    cam.fov=z<0?72+z*70:72-16*Math.min(1,zo);cam.updateProjectionMatrix();cam.lookAt(look);
+    scene.fog.density=.014*(1-.78*Math.min(1,zo));
+    focusRing.position.z=fz;focusRing.material.opacity=.55*(1-Math.min(1,zo)*.5);
+    for(const e of D){const sp=e.sp;sp.position.lerp(e.tg,k*.9);e.op+=(e.want-e.op)*k;
+      const dz=cam.position.z-sp.position.z,near=zo>.35?1:Math.max(0,Math.min(1,(dz-2.5)/6));
+      const o=e.op*near;sp.material.opacity=o;sp.visible=o>.01;const s=e.base*(e.i==hov||e.i==S.sel?1.12:1);sp.scale.set(s,s*168/512,1)}
+    arcT+=dt;const af=Math.min(1,arcT/.9);G.arc.children.forEach(m=>m.material.opacity=m.userData.op*af);
+    G.lab.children.forEach(s=>{const dz=cam.position.z-s.position.z;s.material.opacity=zo>.35?.95:Math.max(0,Math.min(.95,(dz-3)/8))});
+    stars.rotation.z+=dt*.01;
+    renderer.render(scene,cam);
+  }
+  requestAnimationFrame(frame);
+}
+
+// boot
+const start=()=>{
+  prep(D0);if(location.hash=='#release-order'){S.mode='r';$('mI').setAttribute('aria-pressed','false');$('mR').setAttribute('aria-pressed','true')}
+  layout(true);strands();arcs();chars();chips();rail();list();sub();$('ta').value=dump();resize();route();
+  requestAnimationFrame(frame);
+};
+const fl=document.fonts&&document.fonts.load?Promise.race([Promise.all([document.fonts.load('800 40px Archivo'),document.fonts.load('500 23px Archivo'),document.fonts.load('italic 600 40px Archivo')]),new Promise(r=>setTimeout(r,2500))]):Promise.resolve();
+fl.then(start,start);
+}
+</script>
+</body>
+</html>
